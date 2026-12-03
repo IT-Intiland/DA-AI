@@ -1,0 +1,233 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+  .header { padding: 1.5rem 0 1rem; border-bottom: 0.5px solid var(--color-border-tertiary); margin-bottom: 1.5rem; }
+  .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+  .app-title { font-size: 20px; font-weight: 500; color: var(--color-text-primary); letter-spacing: -0.3px; }
+  .app-sub { font-size: 13px; color: var(--color-text-secondary); margin-top: 2px; }
+
+  .game-tabs { display: flex; gap: 6px; }
+  .tab-btn { padding: 6px 14px; font-size: 13px; font-weight: 500; border-radius: 20px; border: 0.5px solid var(--color-border-secondary); background: transparent; color: var(--color-text-secondary); cursor: pointer; transition: all 0.15s; }
+  .tab-btn.active { background: var(--color-text-primary); color: var(--color-background-primary); border-color: var(--color-text-primary); }
+
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 1.25rem; }
+  .filters input[type=text] { flex: 1; min-width: 180px; font-size: 13px; }
+  .filters select { font-size: 13px; padding: 0 10px; height: 36px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-primary); cursor: pointer; }
+
+  .stats-bar { display: flex; gap: 8px; margin-bottom: 1.25rem; }
+  .stat-pill { font-size: 12px; padding: 4px 10px; border-radius: 20px; background: var(--color-background-secondary); color: var(--color-text-secondary); border: 0.5px solid var(--color-border-tertiary); }
+  .stat-pill span { font-weight: 500; color: var(--color-text-primary); }
+
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; }
+
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 0; overflow: hidden; cursor: pointer; transition: border-color 0.15s, transform 0.15s; }
+  .card:hover { border-color: var(--color-border-primary); transform: translateY(-2px); }
+  .card.selected { border: 1.5px solid var(--color-text-primary); }
+
+  .card-art { width: 100%; height: 110px; display: flex; align-items: center; justify-content: center; font-size: 40px; position: relative; }
+  .card-art .rarity-dot { position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; }
+  .rarity-common .rarity-dot { background: #888; }
+  .rarity-uncommon .rarity-dot { background: #1D9E75; }
+  .rarity-rare .rarity-dot { background: #378ADD; }
+  .rarity-ultra-rare .rarity-dot { background: #7F77DD; }
+  .rarity-secret .rarity-dot { background: #D4537E; }
+
+  .card-body { padding: 10px; }
+  .card-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-set { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 6px; }
+  .card-footer { display: flex; align-items: center; justify-content: space-between; }
+  .rarity-badge { font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 500; }
+  .badge-common { background: #D3D1C7; color: #444441; }
+  .badge-uncommon { background: #9FE1CB; color: #085041; }
+  .badge-rare { background: #B5D4F4; color: #0C447C; }
+  .badge-ultra-rare { background: #CECBF6; color: #3C3489; }
+  .badge-secret { background: #F4C0D1; color: #72243E; }
+  .card-price { font-size: 12px; font-weight: 500; color: var(--color-text-primary); }
+
+  .detail-panel { position: fixed; right: 0; top: 0; width: 300px; height: 100vh; background: var(--color-background-primary); border-left: 0.5px solid var(--color-border-tertiary); padding: 1.5rem; transform: translateX(100%); transition: transform 0.2s ease; overflow-y: auto; z-index: 100; }
+  .detail-panel.open { transform: translateX(0); }
+  .detail-close { position: absolute; top: 1rem; right: 1rem; background: transparent; border: 0.5px solid var(--color-border-secondary); border-radius: 50%; width: 28px; height: 28px; cursor: pointer; font-size: 14px; color: var(--color-text-secondary); display: flex; align-items: center; justify-content: center; }
+  .detail-art { width: 100%; height: 180px; border-radius: var(--border-radius-lg); display: flex; align-items: center; justify-content: center; font-size: 72px; margin-bottom: 1rem; background: var(--color-background-secondary); }
+  .detail-name { font-size: 18px; font-weight: 500; margin-bottom: 2px; }
+  .detail-meta { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 1rem; }
+  .detail-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 13px; }
+  .detail-row:last-of-type { border-bottom: none; }
+  .detail-label { color: var(--color-text-secondary); }
+  .detail-val { font-weight: 500; }
+  .action-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 1.25rem; }
+  .btn-primary { padding: 10px; border-radius: var(--border-radius-md); border: none; background: var(--color-text-primary); color: var(--color-background-primary); font-size: 13px; font-weight: 500; cursor: pointer; }
+  .btn-outline { padding: 10px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: transparent; color: var(--color-text-primary); font-size: 13px; cursor: pointer; }
+
+  .empty { text-align: center; padding: 3rem 0; color: var(--color-text-secondary); font-size: 14px; }
+
+  .pokemon-art { background: linear-gradient(135deg, #FEE2E2 0%, #FEF3C7 100%); }
+  .onepiece-art { background: linear-gradient(135deg, #DBEAFE 0%, #EDE9FE 100%); }
+</style>
+
+<h2 class="sr-only">TCG card collection database browser for Pokémon and One Piece cards</h2>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="app-title">CardVault</div>
+      <div class="app-sub">TCG collection database</div>
+    </div>
+    <div class="game-tabs">
+      <button class="tab-btn active" onclick="setGame('all')">All</button>
+      <button class="tab-btn" onclick="setGame('pokemon')">Pokémon</button>
+      <button class="tab-btn" onclick="setGame('onepiece')">One Piece</button>
+    </div>
+  </div>
+  <div class="filters">
+    <input type="text" placeholder="Search cards..." id="searchInput" oninput="renderCards()" />
+    <select id="rarityFilter" onchange="renderCards()">
+      <option value="">All rarities</option>
+      <option value="Common">Common</option>
+      <option value="Uncommon">Uncommon</option>
+      <option value="Rare">Rare</option>
+      <option value="Ultra Rare">Ultra Rare</option>
+      <option value="Secret Rare">Secret Rare</option>
+    </select>
+    <select id="sortFilter" onchange="renderCards()">
+      <option value="name">Name A–Z</option>
+      <option value="price-asc">Price: Low–High</option>
+      <option value="price-desc">Price: High–Low</option>
+      <option value="rarity">Rarity</option>
+    </select>
+  </div>
+  <div class="stats-bar" id="statsBar"></div>
+</div>
+
+<div class="card-grid" id="cardGrid"></div>
+
+<div class="detail-panel" id="detailPanel">
+  <button class="detail-close" onclick="closeDetail()">✕</button>
+  <div id="detailContent"></div>
+</div>
+
+<script>
+const cards = [
+  { id:1, game:'pokemon', name:'Charizard ex', set:'Obsidian Flames', number:'125/197', rarity:'Ultra Rare', type:'Fire', hp:330, price:89.99, emoji:'🦎', color:'pokemon-art' },
+  { id:2, game:'pokemon', name:'Pikachu VMAX', set:'Vivid Voltage', number:'44/185', rarity:'Ultra Rare', type:'Lightning', hp:320, price:54.50, emoji:'⚡', color:'pokemon-art' },
+  { id:3, game:'pokemon', name:'Mewtwo ex', set:'151', number:'150/165', rarity:'Secret Rare', type:'Psychic', hp:340, price:210.00, emoji:'🔮', color:'pokemon-art' },
+  { id:4, game:'pokemon', name:'Gardevoir ex', set:'Scarlet & Violet', number:'86/198', rarity:'Rare', type:'Psychic', hp:310, price:12.40, emoji:'🌸', color:'pokemon-art' },
+  { id:5, game:'pokemon', name:'Bulbasaur', set:'Base Set', number:'44/102', rarity:'Common', type:'Grass', hp:40, price:3.20, emoji:'🌿', color:'pokemon-art' },
+  { id:6, game:'pokemon', name:'Blastoise ex', set:'151', number:'9/165', rarity:'Ultra Rare', type:'Water', hp:340, price:68.00, emoji:'🌊', color:'pokemon-art' },
+  { id:7, game:'pokemon', name:'Eevee', set:'McDonald\'s 2021', number:'07/25', rarity:'Uncommon', type:'Colorless', hp:60, price:8.75, emoji:'🦊', color:'pokemon-art' },
+  { id:8, game:'pokemon', name:'Darkrai V', set:'Astral Radiance', number:'98/189', rarity:'Rare', type:'Darkness', hp:220, price:6.80, emoji:'🌑', color:'pokemon-art' },
+  { id:9, game:'onepiece', name:'Monkey D. Luffy', set:'Romance Dawn', number:'OP01-060', rarity:'Secret Rare', type:'Straw Hat Crew', power:6000, price:320.00, emoji:'🏴‍☠️', color:'onepiece-art' },
+  { id:10, game:'onepiece', name:'Roronoa Zoro', set:'Romance Dawn', number:'OP01-051', rarity:'Ultra Rare', type:'Straw Hat Crew', power:5000, price:48.00, emoji:'⚔️', color:'onepiece-art' },
+  { id:11, game:'onepiece', name:'Nami', set:'Paramount War', number:'OP02-040', rarity:'Rare', type:'Straw Hat Crew', power:2000, price:7.50, emoji:'🗺️', color:'onepiece-art' },
+  { id:12, game:'onepiece', name:'Shanks', set:'Romance Dawn', number:'OP01-118', rarity:'Secret Rare', type:'Red Hair Pirates', power:8000, price:185.00, emoji:'🍶', color:'onepiece-art' },
+  { id:13, game:'onepiece', name:'Trafalgar Law', set:'Pillars of Strength', number:'OP03-099', rarity:'Ultra Rare', type:'Heart Pirates', power:6000, price:42.00, emoji:'🩺', color:'onepiece-art' },
+  { id:14, game:'onepiece', name:'Marine Soldier', set:'Romance Dawn', number:'OP01-025', rarity:'Common', type:'Marine', power:1000, price:0.50, emoji:'⚓', color:'onepiece-art' },
+  { id:15, game:'onepiece', name:'Boa Hancock', set:'Wings of the Captain', number:'OP06-112', rarity:'Ultra Rare', type:'Kuja Pirates', power:5000, price:55.00, emoji:'🐍', color:'onepiece-art' },
+  { id:16, game:'onepiece', name:'Portgas D. Ace', set:'Paramount War', number:'OP02-013', rarity:'Rare', type:'Whitebeard Pirates', power:5000, price:18.00, emoji:'🔥', color:'onepiece-art' },
+];
+
+const rarityOrder = { 'Common':1, 'Uncommon':2, 'Rare':3, 'Ultra Rare':4, 'Secret Rare':5 };
+const rarityClass = { 'Common':'common', 'Uncommon':'uncommon', 'Rare':'rare', 'Ultra Rare':'ultra-rare', 'Secret Rare':'secret' };
+
+let activeGame = 'all';
+
+function setGame(g) {
+  activeGame = g;
+  document.querySelectorAll('.tab-btn').forEach((b,i) => {
+    b.classList.toggle('active', ['all','pokemon','onepiece'][i] === g);
+  });
+  renderCards();
+}
+
+function getFiltered() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const rarity = document.getElementById('rarityFilter').value;
+  const sort = document.getElementById('sortFilter').value;
+  let filtered = cards.filter(c => {
+    if (activeGame !== 'all' && c.game !== activeGame) return false;
+    if (rarity && c.rarity !== rarity) return false;
+    if (search && !c.name.toLowerCase().includes(search) && !c.set.toLowerCase().includes(search)) return false;
+    return true;
+  });
+  filtered.sort((a,b) => {
+    if (sort === 'price-asc') return a.price - b.price;
+    if (sort === 'price-desc') return b.price - a.price;
+    if (sort === 'rarity') return rarityOrder[b.rarity] - rarityOrder[a.rarity];
+    return a.name.localeCompare(b.name);
+  });
+  return filtered;
+}
+
+function renderCards() {
+  const filtered = getFiltered();
+  const grid = document.getElementById('cardGrid');
+  const stats = document.getElementById('statsBar');
+
+  const total = filtered.length;
+  const avgPrice = total ? (filtered.reduce((s,c) => s+c.price,0)/total).toFixed(2) : '0.00';
+  const maxPrice = total ? Math.max(...filtered.map(c=>c.price)).toFixed(2) : '0.00';
+
+  stats.innerHTML = `
+    <div class="stat-pill"><span>${total}</span> cards</div>
+    <div class="stat-pill">avg <span>$${avgPrice}</span></div>
+    <div class="stat-pill">top <span>$${maxPrice}</span></div>
+  `;
+
+  if (!total) {
+    grid.innerHTML = '<div class="empty" style="grid-column:1/-1">No cards found. Try a different search.</div>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map(c => {
+    const rc = rarityClass[c.rarity] || 'common';
+    return `<div class="card rarity-${rc}" onclick="openDetail(${c.id})">
+      <div class="card-art ${c.color}">
+        <span style="font-size:36px">${c.emoji}</span>
+        <div class="rarity-dot"></div>
+      </div>
+      <div class="card-body">
+        <div class="card-name">${c.name}</div>
+        <div class="card-set">${c.set}</div>
+        <div class="card-footer">
+          <span class="rarity-badge badge-${rc}">${c.rarity}</span>
+          <span class="card-price">$${c.price.toFixed(2)}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openDetail(id) {
+  const c = cards.find(x => x.id === id);
+  if (!c) return;
+  const rc = rarityClass[c.rarity] || 'common';
+  const statRow = c.game === 'pokemon'
+    ? `<div class="detail-row"><span class="detail-label">HP</span><span class="detail-val">${c.hp}</span></div>
+       <div class="detail-row"><span class="detail-label">Type</span><span class="detail-val">${c.type}</span></div>`
+    : `<div class="detail-row"><span class="detail-label">Power</span><span class="detail-val">${c.power.toLocaleString()}</span></div>
+       <div class="detail-row"><span class="detail-label">Faction</span><span class="detail-val">${c.type}</span></div>`;
+
+  document.getElementById('detailContent').innerHTML = `
+    <div class="detail-art ${c.color}">${c.emoji}</div>
+    <div class="detail-name">${c.name}</div>
+    <div class="detail-meta">${c.set} · ${c.number}</div>
+    <div class="detail-row"><span class="detail-label">Rarity</span><span class="rarity-badge badge-${rc}">${c.rarity}</span></div>
+    ${statRow}
+    <div class="detail-row"><span class="detail-label">Market price</span><span class="detail-val">$${c.price.toFixed(2)}</span></div>
+    <div class="action-btns">
+      <button class="btn-primary" onclick="sendPrompt('I want to buy ${c.name} from the marketplace. Show me listing options.')">Buy now</button>
+      <button class="btn-outline" onclick="sendPrompt('Set up a bid for ${c.name} (${c.set}). Starting price: $${c.price.toFixed(2)}')">Place bid ↗</button>
+      <button class="btn-outline" onclick="sendPrompt('I want to trade my ${c.name} (${c.set}). What cards can I trade it for?')">Trade this card ↗</button>
+    </div>
+  `;
+  document.getElementById('detailPanel').classList.add('open');
+}
+
+function closeDetail() {
+  document.getElementById('detailPanel').classList.remove('open');
+}
+
+renderCards();
+</script>

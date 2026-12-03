@@ -1,0 +1,300 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+  .root { font-family: var(--font-sans); padding: 1.25rem 0 2rem; }
+
+  .auction-header { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .card-thumb { width: 80px; height: 100px; border-radius: var(--border-radius-lg); background: #DBEAFE; display: flex; align-items: center; justify-content: center; font-size: 36px; flex-shrink: 0; border: 0.5px solid var(--color-border-tertiary); }
+  .card-info { flex: 1; }
+  .card-title { font-size: 18px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 3px; }
+  .card-subtitle { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 10px; }
+  .badge-row { display: flex; gap: 6px; }
+  .badge { font-size: 11px; padding: 3px 8px; border-radius: 4px; font-weight: 500; }
+  .badge-ultra { background: #CECBF6; color: #3C3489; }
+  .badge-poke { background: #B5D4F4; color: #0C447C; }
+  .badge-live { background: var(--color-background-danger); color: var(--color-text-danger); display: flex; align-items: center; gap: 4px; }
+  .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-text-danger); animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .timer-section { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+  .timer-box { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 16px; text-align: center; }
+  .timer-label { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 2px; }
+  .timer-val { font-size: 22px; font-weight: 500; color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
+  .timer-val.urgent { color: var(--color-text-danger); }
+  .watchers { font-size: 13px; color: var(--color-text-secondary); display: flex; align-items: center; gap: 6px; }
+  .watcher-dot { width: 8px; height: 8px; border-radius: 50%; background: #1D9E75; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 1.25rem; }
+  .stat-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; }
+  .stat-label { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 3px; }
+  .stat-val { font-size: 16px; font-weight: 500; color: var(--color-text-primary); }
+  .stat-val.highlight { color: var(--color-text-success); }
+
+  .bid-area { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-bottom: 1.25rem; }
+  .bid-area-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 8px; }
+  .bid-input-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .dollar { font-size: 16px; font-weight: 500; color: var(--color-text-secondary); }
+  .bid-input-row input[type=number] { flex: 1; font-size: 18px; font-weight: 500; }
+  .quick-bids { display: flex; gap: 6px; margin-bottom: 12px; }
+  .quick-btn { font-size: 12px; padding: 5px 10px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: transparent; color: var(--color-text-secondary); cursor: pointer; }
+  .quick-btn:hover { background: var(--color-background-secondary); }
+  .place-bid-btn { width: 100%; padding: 12px; border-radius: var(--border-radius-md); border: none; background: var(--color-text-primary); color: var(--color-background-primary); font-size: 14px; font-weight: 500; cursor: pointer; transition: opacity 0.15s; }
+  .place-bid-btn:hover { opacity: 0.85; }
+  .place-bid-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .bid-warning { font-size: 12px; color: var(--color-text-danger); margin-top: 8px; display: none; }
+
+  .feed-section { }
+  .feed-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 10px; font-weight: 500; }
+  .feed { display: flex; flex-direction: column; gap: 6px; }
+  .feed-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); background: var(--color-background-primary); animation: slideIn 0.25s ease; }
+  @keyframes slideIn { from { opacity:0; transform: translateY(-6px); } to { opacity:1; transform:none; } }
+  .feed-item.mine { border-color: var(--color-border-success); background: var(--color-background-success); }
+  .feed-item.winning { border-color: var(--color-border-success); }
+  .avatar { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; flex-shrink: 0; }
+  .feed-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+  .feed-time { font-size: 11px; color: var(--color-text-secondary); }
+  .feed-amount { font-size: 14px; font-weight: 500; margin-left: auto; color: var(--color-text-primary); }
+  .feed-amount.mine { color: var(--color-text-success); }
+  .you-badge { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: var(--color-background-success); color: var(--color-text-success); margin-left: 4px; }
+
+  .won-banner { display: none; background: var(--color-background-success); border: 0.5px solid var(--color-border-success); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; text-align: center; margin-bottom: 1rem; }
+  .won-banner.show { display: block; }
+  .won-title { font-size: 16px; font-weight: 500; color: var(--color-text-success); margin-bottom: 4px; }
+  .won-sub { font-size: 13px; color: var(--color-text-secondary); }
+  .won-actions { display: flex; gap: 8px; margin-top: 12px; justify-content: center; }
+  .won-btn { padding: 8px 20px; border-radius: var(--border-radius-md); font-size: 13px; cursor: pointer; }
+  .won-btn-primary { background: var(--color-text-primary); color: var(--color-background-primary); border: none; font-weight: 500; }
+  .won-btn-outline { background: transparent; color: var(--color-text-primary); border: 0.5px solid var(--color-border-secondary); }
+</style>
+
+<h2 class="sr-only">Live auction room for Blastoise ex (151), starting at $68.00</h2>
+
+<div class="root">
+  <div class="auction-header">
+    <div class="card-thumb">🌊</div>
+    <div class="card-info">
+      <div class="card-title">Blastoise ex</div>
+      <div class="card-subtitle">151 · 9/165 · Water · HP 340</div>
+      <div class="badge-row">
+        <span class="badge badge-ultra">Ultra Rare</span>
+        <span class="badge badge-poke">Pokémon</span>
+        <span class="badge badge-live"><span class="live-dot"></span>Live auction</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="timer-section">
+    <div style="display:flex; gap:8px;">
+      <div class="timer-box">
+        <div class="timer-label">Time left</div>
+        <div class="timer-val" id="timerDisplay">09:47</div>
+      </div>
+      <div class="timer-box">
+        <div class="timer-label">Total bids</div>
+        <div class="timer-val" id="bidCount">4</div>
+      </div>
+    </div>
+    <div class="watchers"><span class="watcher-dot"></span><span id="watcherCount">12</span> watching</div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Starting price</div>
+      <div class="stat-val">$68.00</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Current bid</div>
+      <div class="stat-val highlight" id="currentBidDisplay">$76.00</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Min next bid</div>
+      <div class="stat-val" id="minBidDisplay">$78.00</div>
+    </div>
+  </div>
+
+  <div class="won-banner" id="wonBanner">
+    <div class="won-title">You won the auction!</div>
+    <div class="won-sub" id="wonSub">Blastoise ex secured for <strong>$76.00</strong></div>
+    <div class="won-actions">
+      <button class="won-btn won-btn-primary" onclick="sendPrompt('I won the Blastoise ex auction. How do I complete my purchase and arrange shipping?')">Complete purchase ↗</button>
+      <button class="won-btn won-btn-outline" onclick="sendPrompt('Show me more cards to bid on')">Browse more ↗</button>
+    </div>
+  </div>
+
+  <div class="bid-area" id="bidArea">
+    <div class="bid-area-label">Place your bid</div>
+    <div class="bid-input-row">
+      <span class="dollar">$</span>
+      <input type="number" id="bidInput" value="78.00" min="78" step="1" />
+    </div>
+    <div class="quick-bids" id="quickBids"></div>
+    <button class="place-bid-btn" id="placeBidBtn" onclick="placeBid()">Place bid — $<span id="btnAmount">78.00</span></button>
+    <div class="bid-warning" id="bidWarning">Bid must be at least the minimum.</div>
+  </div>
+
+  <div class="feed-section">
+    <div class="feed-label">Bid activity</div>
+    <div class="feed" id="bidFeed"></div>
+  </div>
+</div>
+
+<script>
+let currentBid = 76.00;
+let minIncrement = 2.00;
+let secondsLeft = 587;
+let bidCount = 4;
+let watchers = 12;
+let auctionEnded = false;
+let myBidAmount = null;
+let iWinning = false;
+
+const avatarColors = [
+  {bg:'#CECBF6',color:'#3C3489'},{bg:'#9FE1CB',color:'#085041'},
+  {bg:'#F4C0D1',color:'#72243E'},{bg:'#FAC775',color:'#633806'},
+  {bg:'#B5D4F4',color:'#0C447C'}
+];
+
+const initialFeed = [
+  {name:'WaveRider88', initials:'WR', amount:76.00, secsAgo:18, color:0},
+  {name:'PokeVault', initials:'PV', amount:74.00, secsAgo:45, color:1},
+  {name:'CardKing_ID', initials:'CK', amount:71.00, secsAgo:92, color:2},
+  {name:'BlueShell', initials:'BS', amount:68.00, secsAgo:180, color:3},
+];
+
+let feedItems = [...initialFeed];
+
+function timeStr(secs) {
+  const m = Math.floor(secs/60);
+  const s = secs % 60;
+  return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+}
+
+function relTime(secsAgo) {
+  if (secsAgo < 60) return secsAgo + 's ago';
+  return Math.floor(secsAgo/60) + 'm ago';
+}
+
+function renderFeed() {
+  const feed = document.getElementById('bidFeed');
+  feed.innerHTML = feedItems.map((item, i) => {
+    const isMe = item.isMe;
+    const isTop = i === 0;
+    const col = avatarColors[item.color % avatarColors.length];
+    return `<div class="feed-item${isMe?' mine':''}${isTop&&!isMe?' winning':''}">
+      <div class="avatar" style="background:${col.bg};color:${col.color}">${item.initials}</div>
+      <div>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <span class="feed-name">${item.name}</span>
+          ${isMe ? '<span class="you-badge">you</span>' : ''}
+        </div>
+        <div class="feed-time">${relTime(item.secsAgo)}</div>
+      </div>
+      <div class="feed-amount${isMe?' mine':''}">$${item.amount.toFixed(2)}</div>
+    </div>`;
+  }).join('');
+}
+
+function updateQuickBids() {
+  const min = currentBid + minIncrement;
+  const suggestions = [min, min+3, min+7, min+15].map(v => Math.round(v*100)/100);
+  document.getElementById('quickBids').innerHTML = suggestions.map(v =>
+    `<button class="quick-btn" onclick="setQuick(${v})">+$${(v-currentBid).toFixed(0)} ($${v.toFixed(2)})</button>`
+  ).join('');
+  document.getElementById('bidInput').min = min;
+  document.getElementById('bidInput').value = min.toFixed(2);
+  document.getElementById('minBidDisplay').textContent = '$' + min.toFixed(2);
+  document.getElementById('btnAmount').textContent = min.toFixed(2);
+}
+
+function setQuick(val) {
+  document.getElementById('bidInput').value = val.toFixed(2);
+  document.getElementById('btnAmount').textContent = val.toFixed(2);
+  document.getElementById('bidWarning').style.display = 'none';
+}
+
+document.getElementById('bidInput').addEventListener('input', function() {
+  document.getElementById('btnAmount').textContent = parseFloat(this.value||0).toFixed(2);
+});
+
+function placeBid() {
+  if (auctionEnded) return;
+  const val = parseFloat(document.getElementById('bidInput').value);
+  const min = currentBid + minIncrement;
+  if (isNaN(val) || val < min) {
+    document.getElementById('bidWarning').style.display = 'block';
+    return;
+  }
+  document.getElementById('bidWarning').style.display = 'none';
+  myBidAmount = val;
+  iWinning = true;
+  currentBid = val;
+  bidCount++;
+  document.getElementById('currentBidDisplay').textContent = '$' + currentBid.toFixed(2);
+  document.getElementById('bidCount').textContent = bidCount;
+  feedItems.unshift({name:'You', initials:'YO', amount:val, secsAgo:0, color:4, isMe:true});
+  renderFeed();
+  updateQuickBids();
+  secondsLeft = Math.min(secondsLeft, 60);
+}
+
+function endAuction() {
+  auctionEnded = true;
+  document.getElementById('bidArea').style.display = 'none';
+  document.getElementById('timerDisplay').textContent = '00:00';
+  if (iWinning) {
+    document.getElementById('wonSub').innerHTML = `Blastoise ex secured for <strong>$${myBidAmount.toFixed(2)}</strong>`;
+    document.getElementById('wonBanner').classList.add('show');
+  } else {
+    sendPrompt('The Blastoise ex auction ended and I did not win. Show me similar cards available for bidding or retail.');
+  }
+}
+
+const rivals = [
+  {name:'WaveRider88',initials:'WR',color:0},
+  {name:'PokeVault',initials:'PV',color:1},
+  {name:'CardKing_ID',initials:'CK',color:2},
+];
+
+function rivalBid() {
+  if (auctionEnded || secondsLeft < 5) return;
+  if (iWinning && Math.random() < 0.55) {
+    const rival = rivals[Math.floor(Math.random()*rivals.length)];
+    const newBid = currentBid + minIncrement + Math.floor(Math.random()*4);
+    currentBid = Math.round(newBid*100)/100;
+    iWinning = false;
+    bidCount++;
+    document.getElementById('currentBidDisplay').textContent = '$' + currentBid.toFixed(2);
+    document.getElementById('bidCount').textContent = bidCount;
+    feedItems.unshift({name:rival.name,initials:rival.initials,amount:currentBid,secsAgo:0,color:rival.color});
+    renderFeed();
+    updateQuickBids();
+    watchers += Math.floor(Math.random()*2);
+    document.getElementById('watcherCount').textContent = watchers;
+  }
+}
+
+setInterval(() => {
+  feedItems.forEach(item => item.secsAgo++);
+  renderFeed();
+}, 1000);
+
+setInterval(() => {
+  if (auctionEnded) return;
+  secondsLeft--;
+  if (secondsLeft <= 0) { endAuction(); return; }
+  const el = document.getElementById('timerDisplay');
+  el.textContent = timeStr(secondsLeft);
+  el.classList.toggle('urgent', secondsLeft <= 60);
+  if (Math.random() < 0.15) {
+    watchers += Math.floor(Math.random()*3) - 1;
+    watchers = Math.max(8, watchers);
+    document.getElementById('watcherCount').textContent = watchers;
+  }
+}, 1000);
+
+setInterval(rivalBid, 4200);
+
+updateQuickBids();
+renderFeed();
+</script>

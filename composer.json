@@ -1,0 +1,7 @@
+{
+    "require": {
+        "box/spout": "^3.3",
+        "vgrem/php-spo": "^3.1",
+        "phpoffice/phpspreadsheet": "^1.30"
+    }
+}

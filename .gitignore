@@ -1,0 +1,34 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Runtime data / user uploads (company documents)
+/uploads/
+/data/
+
+# Composer dependencies (restore with `composer install`)
+/vendor/
+
+# Old update/backup folders and files (contain old hardcoded credentials)
+/upd */
+/update*/
+*.bak
+*.bak-*
+*.php.bak*
+
+# Logs and local dumps
+*.log
+/log*.txt
+/local_data.txt
+
+# Editor / tooling
+/.vscode/
+/.claude/
+Thumbs.db
+desktop.ini
+
+# Spreadsheets / test data at project root
+/*.xlsx
+/*.xls
+/*.csv
